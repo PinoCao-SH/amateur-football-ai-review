@@ -1,0 +1,55 @@
+# amateur-football-ai-review
+
+业余足球赛后 AI 复盘 Skill：从全场录像中自动视觉筛片，输出带战术画线的定格高光集锦、HTML 赛后战报与跑动趣味估算。
+
+> **Amateur Football Post-Match AI Review Skill** — An agent-ready workflow (`SKILL.md`) for automated match highlight extraction, tactical freeze-frame telestration, TTS voiceover sync, and HTML/CSS post-match reports.
+
+---
+
+## 效果预览
+
+| 战术画线集锦 | 累计联赛总榜 | 赛后战报与简评 |
+| :---: | :---: | :---: |
+| ![战术画线集锦](assets/lines.png) | ![累计联赛总榜](assets/report.png) | ![赛后战报与简评](assets/reviews.png) |
+
+---
+
+## 准备素材
+
+1. **全场或半场录像**：例如「热我」等场地固定机位原片。
+2. **本场基础记录**：比分与进球时间点（可选：球友自己 2x 速标记的 5–10 个 `MM:SS 事件`）。
+
+---
+
+## 前置环境
+
+- `Python 3.11+`
+- `FFmpeg`（含 `ffprobe`）
+- `Playwright` + Chrome / Chromium（用于 HTML/CSS 战报与封面渲染）
+- `YOLO11 + ByteTrack` 或 `roboflow/sports`（用于球路与球员视觉追踪）
+- `edge-tts`（用于中文旁白配音与时间戳导出）
+
+---
+
+## 使用方式
+
+本仓库的核心是 [`SKILL.md`](SKILL.md)。它不绑定单一 AI 工具：
+
+- **Codex / Claude Code / Antigravity**：将 `SKILL.md` 放入你的 Skills 目录，直接让 Agent 读取并配合本地录像路径执行。
+- **其他大模型（包括国产大模型）**：将 `SKILL.md` 全文作为系统提示词或任务规范发给支持代码/终端调用的 Agent，按 `01` 到 `07` 节顺序跑通即可。
+
+---
+
+## 更新日志
+
+- **v2.1.0**（2026-12-10）
+  - 新增 `02. AUDIO_SUB_SYNC`：强制以 `edge-tts` 实际时间戳或单句 `ffprobe` 时长为唯一基准，禁止按字数估算，解决每段第一句字幕提前弹出问题。
+  - 新增 `03. COVER_FIRST_FRAME`：禁止视频首帧黑屏起手，要求 `t=0.0s` 直接呈现完整封面，并明确 9:16 竖屏中央 3:4 安全区与导出前第 1 帧抽检。
+  - 仓库正式以 `amateur-football-ai-review` 开源发布。
+
+---
+
+## 开源协议与署名
+
+- **协议**：[CC BY-NC-SA 4.0](LICENSE)（署名-非商业性使用-相同方式共享）。个人球友免费拿去用；禁止未经授权用于商业售卖、付费课程打包或倒卖；二改或搬运请保留原作者署名。
+- **作者**：**皮诺曹**（小红书 / 抖音同名：`皮诺曹`）
