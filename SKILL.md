@@ -1,6 +1,6 @@
 ---
 name: amateur-football-ai-review
-version: 2.2.0-release
+version: 2.2.1-release
 architecture: Multi-Agent Sports CV + Broadcast Rendering Pipeline
 runtime: Python 3.11+ | FFmpeg | Playwright | YOLO11 + ByteTrack | Edge-TTS
 ---
@@ -15,7 +15,7 @@ runtime: Python 3.11+ | FFmpeg | Playwright | YOLO11 + ByteTrack | Edge-TTS
 ## 02. AUDIO_SUB_SYNC（字幕与解说严格同步）
 - **Timestamp_Only**：唯一基准为 `edge-tts --write-subtitles` 实际时间戳，或单句音频 `ffprobe` 实测时长；严禁按字数估算。
 - **First_Cue_Offset**：首句入点须叠加前摇、`xfade` 转场及 `adelay` 对应偏移；按实际起声定位，禁止在片段 `t=0` 提前弹字。
-- **Clip_Sync_QA**：优先单段封装「画面 + 旁白 + 字幕」再拼接，防累计漂移；交付前抽检首/中/尾段，起声对齐误差 `≤ 0.15s`。
+- **Clip_Sync_QA**：优先单段封装「画面 + 旁白 + 字幕」再拼接，防累计漂移；单段开头最多裁 `1–2s` 无效死球，保留完整起手战术动作；交付前必须用 `ffprobe` 核验 `video/audio duration` 差值 `≤ 0.1s`、抽取末尾前 1 秒确认无黑屏尾段，且首/中/尾段起声对齐误差 `≤ 0.15s`。
 
 ## 03. COVER_FIRST_FRAME（首帧即封面 · 禁止黑屏起手）
 - **Frame_0**：`t=0.0s` 直接呈现完整封面，静止 `0.5–1.0s` 后平滑切入片头 / 正片；严禁纯黑首帧或从黑屏渐入。
@@ -30,11 +30,11 @@ runtime: Python 3.11+ | FFmpeg | Playwright | YOLO11 + ByteTrack | Edge-TTS
 
 ## 05. BROADCAST_HUD & SPATIAL_OVERLAY（转播视觉层）
 - **Freeze_Frame**：爆点定格 `2–3s`，后留 `3–5s` 演完动作，禁止中途硬切。
-- **Spatial_Annotations**：脚下锚点 → 贴地透视光环（Team-Color Glow）+ 实线实际球路 / 虚线空当跑位 + 聚光暗角；线条粗细 `3–5px`、带柔和描边（透明度约 `0.85`）。
+- **Spatial_Annotations**：废弃 OpenCV 原尺寸硬画，统一用 `SVG + Playwright`（或 Cairo / 4x 超采样）渲染带 Alpha 通道的矢量叠加层；脚下锚点采用双层透视光环（柔光外圈 + `2.5px` 细腻亮边）+ 渐变透明实线球路/虚线跑位（一体圆角箭头 + 轻地面投影）；定格期间背景压暗 `20%–25%`（聚光暗角）突出战术区。
 - **Layout_Balance & Subtitles**：顶部左右平衡（左上队徽+队名、右上半透明片段角标如 `01｜一脚出球`，水平对齐）；底部字幕单行 `≤ 14–16` 字，纯白字 + 黑色 `45%–55%` 半透明圆角底条（禁用纯黑实心块），固定在 3:4 安全区下沿。
-- **Motion_Grammar（克制动效）**：战术画线沿轨迹 `0.35–0.5s` 描绘后**保持显示不清除**；标题与角标用 `0.3s` 遮罩平滑显现（无弹跳）；关键定格做 `1.05x–1.10x` 轻微平滑推近；片段间用 `0.25–0.35s` 干净硬切或极短叠化，禁用花哨转场。
+- **Motion_Grammar（克制动效）**：战术画线沿轨迹 `0.35–0.5s` 描绘并在**定格期间**保持显示，定格结束恢复播放时，暗角与所有圈、线须在 `0.2s` 内统一淡出清除（严禁在动态画面残留）；标题与角标用 `0.3s` 遮罩平滑显现（无弹跳）；关键定格做 `1.05x–1.10x` 轻微平滑推近；片段间用 `0.25–0.35s` 干净硬切或极短叠化，禁用花哨转场。
 - **Privacy_Blur（肖像权保护）**：公开发布严禁生硬方块马赛克，统一改用「圆形羽化高斯模糊」覆盖球场内清晰人脸（如宽度 `≥ 18px` 或推镜近景），同时排除场边背景墙与广告牌海报防误检。
-- **Club_Branding**：有透明队徽 PNG 则合成 `3s` 扫光片头与片尾；仍须遵守 `COVER_FIRST_FRAME`。
+- **Outro & Club_Branding**：末段演完后以 `0.3s` 叠化切入约 `1.8s` 极简暗调收尾卡（3:4 安全区内居中展示队徽与引导语，音频自然渐弱），避免戛然而止；有透明队徽 PNG 可按需合成片头，仍须遵守 `COVER_FIRST_FRAME`。
 ## 06. REPORT_RENDERER & TELEMETRY（战报 / 数据护栏）
 - **Headless_Renderer**：`HTML/CSS + Playwright` 输出 1080px 战报，禁用 Pillow 硬绘排版；`#0B192C→#060D17` + 金色 `#F5C451`。
 - **Report_Layout**：紧凑横向积分表 + 并排射手 / 助攻榜；球队按「标签 / 进攻 / 防守 / 1 条建议」口语点评。
