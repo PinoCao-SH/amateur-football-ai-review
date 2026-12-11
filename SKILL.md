@@ -1,6 +1,6 @@
 ---
 name: amateur-football-ai-review
-version: 2.1.0-release
+version: 2.2.0-release
 architecture: Multi-Agent Sports CV + Broadcast Rendering Pipeline
 runtime: Python 3.11+ | FFmpeg | Playwright | YOLO11 + ByteTrack | Edge-TTS
 ---
@@ -9,8 +9,8 @@ runtime: Python 3.11+ | FFmpeg | Playwright | YOLO11 + ByteTrack | Edge-TTS
 - **Mode_Router**：`league_mode` 接入 `league_standings.json`，累计积分 / 射手 / 助攻榜；`casual_mode` 跳过榜单，输出高光与简评。
 - **Human-in-the-Loop**：优先用户 2x 速标记 5–10 个时间戳（`MM:SS 事件`）；自动选片须获授权。
 - **Auto-CV**：`roboflow/sports + YOLO11-ByteTrack` 以 `2–3fps` 扫描球路 / 禁区；Top-20 缩略图交 VLM 二审，剔除死球 / 换人。
-- **Duration_Heuristic**：`30m→1m | 60m→2m | 90m→3m | 120m→4m`，由用户 Confirm / Override。
-- **TTS_Voice_Router**：仅用 `edge-tts`，禁用系统 `say`；用户选解说男声 `YunjianNeural` / 聊球男声 `YunxiNeural` / 活泼女声 `XiaoyiNeural`。
+- **Duration_Heuristic**：球友群完整版参考 `30m→1m | 60m→2m | 90m→3m | 120m→4m`；**公域社媒版（抖音 / 小红书）默认精简为 `45–60s`（精选 3–4 个最强片段拼完播率）**，由用户 Confirm / Override。
+- **TTS_Voice_Router & Audio_Mix**：仅用 `edge-tts`，禁用系统 `say`；用户选解说男声 `YunjianNeural` / 聊球男声 `YunxiNeural` / 活泼女声 `XiaoyiNeural`。公域社媒版默认**不加 BGM**（仅保留清晰人声 + 轻球场原声，发布时用平台音乐库配乐避版权）；球友群版可叠无版权轻音乐压在 `-18dB ~ -22dB`。
 
 ## 02. AUDIO_SUB_SYNC（字幕与解说严格同步）
 - **Timestamp_Only**：唯一基准为 `edge-tts --write-subtitles` 实际时间戳，或单句音频 `ffprobe` 实测时长；严禁按字数估算。
@@ -19,17 +19,21 @@ runtime: Python 3.11+ | FFmpeg | Playwright | YOLO11 + ByteTrack | Edge-TTS
 
 ## 03. COVER_FIRST_FRAME（首帧即封面 · 禁止黑屏起手）
 - **Frame_0**：`t=0.0s` 直接呈现完整封面，静止 `0.5–1.0s` 后平滑切入片头 / 正片；严禁纯黑首帧或从黑屏渐入。
-- **Cover_Info**：主 / 副标题 + 比赛日期与时间 + 地点（公开按需脱敏）；有队徽则展示，无则省略，禁止占位图硬凑。
+- **Mobile_Typography**：采用「整体水平居中」布局，封面文字统一放在中间 16:9 球场画面的上方暗色区（不上下割裂）；主标题用粗体无衬线（如 PingFang SC Semibold），**字宽占画面 `70%–75%`** 确保手机信息流双列/三列缩略图一眼可读，用「·」替代「+」防符号错位；副标题做成极简半透明胶囊紧跟主标题下方。
+- **Cover_Info**：主 / 副标题 + 比赛日期与时间 + 地点（公开按需脱敏）；有队徽则居中克制展示，无则省略，禁止占位图硬凑。
 - **Safe_Area**：`9:16` 竖屏封面全部核心元素置于中央 `3:4` 安全区。
 - **Export_QA**：`ffmpeg -i <video> -vframes 1 cover_check.png` 抽取第 1 帧；核对非黑屏、信息完整、无裁切后交付。
 
 ## 04. DEMO_GATE（渲染前质量门禁）
-- `Pre-Render Gate`：5–10 张标注静帧（数量按用户要求，每模块 ≥1 张）+ `15s` 配音 / 定格画线 Demo。
+- `Pre-Render Gate`：5–10 张标注静帧（数量按用户要求，每模块 ≥1 张，含封面帧与人脸模糊抽检）+ `15s` 配音 / 定格画线 Demo。
 - 用户 `Approve` 视觉、节奏与音色后再全量渲染；`Reject` 则迭代。
 
 ## 05. BROADCAST_HUD & SPATIAL_OVERLAY（转播视觉层）
 - **Freeze_Frame**：爆点定格 `2–3s`，后留 `3–5s` 演完动作，禁止中途硬切。
-- **Spatial_Annotations**：脚下锚点 → 贴地透视光环（Team-Color Glow）+ 实线实际球路 / 虚线空当跑位 + 聚光暗角 + 磨砂 Lower-Third。
+- **Spatial_Annotations**：脚下锚点 → 贴地透视光环（Team-Color Glow）+ 实线实际球路 / 虚线空当跑位 + 聚光暗角；线条粗细 `3–5px`、带柔和描边（透明度约 `0.85`）。
+- **Layout_Balance & Subtitles**：顶部左右平衡（左上队徽+队名、右上半透明片段角标如 `01｜一脚出球`，水平对齐）；底部字幕单行 `≤ 14–16` 字，纯白字 + 黑色 `45%–55%` 半透明圆角底条（禁用纯黑实心块），固定在 3:4 安全区下沿。
+- **Motion_Grammar（克制动效）**：战术画线沿轨迹 `0.35–0.5s` 描绘后**保持显示不清除**；标题与角标用 `0.3s` 遮罩平滑显现（无弹跳）；关键定格做 `1.05x–1.10x` 轻微平滑推近；片段间用 `0.25–0.35s` 干净硬切或极短叠化，禁用花哨转场。
+- **Privacy_Blur（肖像权保护）**：公开发布严禁生硬方块马赛克，统一改用「圆形羽化高斯模糊」覆盖球场内清晰人脸（如宽度 `≥ 18px` 或推镜近景），同时排除场边背景墙与广告牌海报防误检。
 - **Club_Branding**：有透明队徽 PNG 则合成 `3s` 扫光片头与片尾；仍须遵守 `COVER_FIRST_FRAME`。
 ## 06. REPORT_RENDERER & TELEMETRY（战报 / 数据护栏）
 - **Headless_Renderer**：`HTML/CSS + Playwright` 输出 1080px 战报，禁用 Pillow 硬绘排版；`#0B192C→#060D17` + 金色 `#F5C451`。
