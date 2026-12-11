@@ -1,6 +1,6 @@
 ---
 name: amateur-football-ai-review
-version: 2.2.1-release
+version: 2.3.0-release
 architecture: Multi-Agent Sports CV + Broadcast Rendering Pipeline
 runtime: Python 3.11+ | FFmpeg | Playwright | YOLO11 + ByteTrack | Edge-TTS
 ---
@@ -29,7 +29,8 @@ runtime: Python 3.11+ | FFmpeg | Playwright | YOLO11 + ByteTrack | Edge-TTS
 - 用户 `Approve` 视觉、节奏与音色后再全量渲染；`Reject` 则迭代。
 
 ## 05. BROADCAST_HUD & SPATIAL_OVERLAY（转播视觉层）
-- **Freeze_Frame**：爆点定格 `2–3s`，后留 `3–5s` 演完动作，禁止中途硬切。
+- **Freeze_Frame & Layered_Reveal**：爆点定格 `2–3s`，后留 `3–5s` 演完动作，禁止中途硬切；单次定格只讲一个核心问题，将阵型→盯人→补位拆成 `2–3` 层依次显现，严禁同屏塞满。
+- **Tactical_Triangle & Zone_Highlight**：支持同队 `3` 人透视圆环 + 直线连出战术三角（结构连线不代表真实传球）及对手对比色封线卡位环；支持贴地透视半透明多边形高亮肋部/两线之间/弱侧空当（保持草地可见）；支持保留全景参照的局部放大窗（不遮挡球路）；字幕与箭头不争夺同一区域。
 - **Spatial_Annotations**：废弃 OpenCV 原尺寸硬画，统一用 `SVG + Playwright`（或 Cairo / 4x 超采样）渲染带 Alpha 通道的矢量叠加层；脚下锚点采用双层透视光环（柔光外圈 + `2.5px` 细腻亮边）+ 渐变透明实线球路/虚线跑位（一体圆角箭头 + 轻地面投影）；定格期间背景压暗 `55%–62%`（聚光暗角遮罩不透明度 `0.55–0.62`）突出战术区。
 - **Layout_Balance & Subtitles**：顶部左右平衡（左上队徽+队名、右上半透明片段角标如 `01｜一脚出球`，水平对齐）；底部字幕单行 `≤ 14–16` 字，纯白字 + 黑色 `45%–55%` 半透明圆角底条（禁用纯黑实心块），固定在 3:4 安全区下沿。
 - **Motion_Grammar（克制动效）**：战术画线沿轨迹 `0.35–0.5s` 描绘并在**定格期间**保持显示，定格结束恢复播放时，暗角与所有圈、线须在 `0.2s` 内统一淡出清除（严禁在动态画面残留）；标题与角标用 `0.3s` 遮罩平滑显现（无弹跳）；关键定格做 `1.05x–1.10x` 轻微平滑推近；片段间用 `0.25–0.35s` 干净硬切或极短叠化，禁用花哨转场。
@@ -44,4 +45,6 @@ runtime: Python 3.11+ | FFmpeg | Playwright | YOLO11 + ByteTrack | Edge-TTS
 ## 07. TACTICAL_ANALYSIS_CORE（专业内核 / 大白话输出）
 - **Offense**：`Build-Up` 出球角度 / `Half-Space` 肋部 / `Weak-Side Switch` 弱侧转移 / `Third-Man Run` 撞墙与第三人前插。
 - **Defense & Transition**：`Pressing Trigger` 上抢 / `Cover Shadow` 封线 / `Rest-Defense` 退防与边中协防。
-- **Coaching_Output**：保留专业分析，字幕 / 战报转译成球友大白话；先肯定正确配合，再给 1 条下场可落地的调整。
+- **Storytelling_Order（拆球四步法）**：① 暂停全景先定站位与职责 → ② 标 `2–3` 名关键球员与触发点（谁先动、带走谁、打开哪块空间）→ ③ 画 `1` 条线路或一块空当（区分「实际发生」与「备选如果」，同时评估收益与丢球代价）→ ④ 播放结果验证（必要时二遍回放看无球者）。
+- **Small_Sided_Principles（5–8 人制小场核心）**：压迫「一人上、一人封、一人保」；进攻「他插、你接」（不重复挤通道、回做找第三人）；转移「这边吸、远边开」；终结「一人冲门、一人等回切」（倒三角分层）；区分「第二点」与「第二空当」，预留后方保护，无越位小场不照搬造越位。
+- **Commentator_Tone（专业球评口吻）**：严禁过土碎口语（如“往里挪两步”）与教科书官话，用准确好懂的足球表达（封锁内线、防守层次、封线角度、肋部斜塞、弱侧内收、倒三角回切）讲透因果；先肯定正确配合，再给 `1` 条下场可落地的调整。
