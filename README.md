@@ -35,12 +35,20 @@
 
 本仓库的核心是 [`SKILL.md`](SKILL.md)。它不绑定单一 AI 工具：
 
-- **Codex / Claude Code / Antigravity**：将 `SKILL.md` 和整个 `references/` 一起放入你的 Skills 目录，直接让 Agent 读取并配合本地录像路径执行。
+- **Codex / Claude Code / Antigravity**：将 `SKILL.md`、`references/` 和 `scripts/` 一起放入你的 Skills 目录，直接让 Agent 读取并配合本地录像路径执行。
 - **其他大模型（包括国产大模型）**：八人制复盘时一并提供 references/ 下的文档。将 `SKILL.md` 全文作为系统提示词或任务规范发给支持代码/终端调用的 Agent，按 `01` 到 `07` 节顺序跑通即可。
 
 ---
 
+## 热区图与离线分享
+
+从清洗好的球员坐标生成热区 SVG 和统计 JSON，再将排版完成的五张 PNG 合并为单文件 HTML。详见[数据格式、出图规范和命令](references/heatmap-review.md)。脚本不含原视频检测与身份标注。
+
 ## 更新日志
+
+- **v3.1.0**（2026-12-13）
+  - 新增[热区统计与绘图](scripts/heatmap.py)、场内进攻方向标识、可见跑动估算与[离线图集](scripts/gallery.py)。
+
 
 - **v3.0.0**（2026-12-13）
   - 增加[八人制复盘](references/tactics-8v8.md)、[传跑与越位](references/offside-timing.md)、边路破压与热区数据核查。按本场规则启用。此次为分析规范更新，未做实拍对照评测。
