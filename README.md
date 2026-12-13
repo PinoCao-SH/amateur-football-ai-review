@@ -6,6 +6,10 @@
 
 ---
 
+## v3.2.0 球队打法与动态讲解
+
+先做[全场回合记录与反例对照](references/team-play.md)，再用[旁白分镜与队色画线](references/directing.md)讲清攻守双方的选择。附 [Python 渲染器](scripts/motion.py)，需人工关键帧、Pillow 和 FFmpeg。自动球权、回合数据库及跨场分析见分镜手册末尾规划。
+
 ## 效果预览
 
 | 战术画线集锦 | 累计联赛总榜 | 赛后战报与简评 |
