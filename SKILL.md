@@ -2,7 +2,7 @@
 name: amateur-football-ai-review
 description: 为业余足球比赛录像选片、制作高光与专项战术复盘，校对画线、中文解说、单场统计、热区图及双平台发布文案。支持全队打法、攻防双视角讲解、队色动态画线、热区五图与离线 HTML 合集。
 metadata:
-  version: 3.2.0
+  version: 3.2.1
   architecture: Multi-Agent Sports CV + Broadcast Rendering Pipeline
   runtime: Python 3.11+ | FFmpeg | Playwright | YOLO11 + ByteTrack | Edge-TTS
 ---
@@ -14,6 +14,8 @@ metadata:
 分析八人制录像时先读 [八人制复盘手册](references/tactics-8v8.md)。纵深进攻看出球窗口和防线反应，默认不判越位。仅用户专问规则时查 [越位参考](references/offside-timing.md)。边路包夹另读 [边路破压](references/escape-wide-pressure.md)。只问某个回合时直接回答，不展开全场流程。未指定资料不主动查历史记录。以下交付偏好不改变画面事实和本场规则。
 
 整场或球队打法先读 [进攻体系与对手调整](references/team-play.md)，先建回合表再选片。单回合、战术视频和画线先读 [攻防分镜与动态标注](references/directing.md)，先写能被画面验证的双向解释，再按旁白重音调用 `scripts/motion.py`。本条优先于旧版定格及配色约定。
+
+复盘反击先回看原进攻的投入和留守，再解释丢球后谁能封住中路。区分压上过深与补位过晚。按 [攻防分镜](references/directing.md) 精简解说、按球队统一圈线颜色。处理单个回合也读 [攻转守检查](references/team-play.md) 的对应小节，无需做整场统计。
 
 热区仅代表通过身份与坐标核查的可见样本。按队伍与攻向分段，镜头远近和进攻左右分别标注。无球权或进攻事件标记时不称进攻通道。同一人同一时刻多个落点先排查串人。分开报告在场、可见、有效追踪时长。里程外推需有可信出场记录、代表性和可复算依据，覆盖率需说明网格及阈值，缺失时省略相关数字。
 
