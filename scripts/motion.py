@@ -13,6 +13,7 @@ def pos(keys,t):
 
 def draw(frame,t,c):
     w,h=frame.size
+    if not any(e[0]<=t<e[1] for e in c["events"]):return frame
     S=4
     scale=w/c['width']
     k=scale*S
@@ -21,7 +22,7 @@ def draw(frame,t,c):
     size=w*S,h*S
     layer=Image.new('RGBA',size)
     d=ImageDraw.Draw(layer)
-    zoom=[]
+    zoom=[];rings=[]
     for a,b,kind,team,ids,*opts in c['events']:
         if not a<=t<b or any(i not in pts for i in ids):continue
         P=[pts[i] for i in ids]
@@ -39,24 +40,10 @@ def draw(frame,t,c):
                 r=px(19+j*.18)
                 d.rectangle((x-r,y-z-px(3),x+r,y-z),fill=ink(90-1.85*j,(255,255,235)))
         elif kind=='zone':
-            mask=Image.new('L',size)
-            ImageDraw.Draw(mask).polygon(P,255)
-            base=Image.new('RGBA',size,ink(33))
-            pen=ImageDraw.Draw(base)
-            for i in range(-size[1],size[0],px(10)):
-                pen.line((i,0,i+size[1],size[1]),ink(125),px(1.3))
-            layer.paste(base,mask=mask)
-            d.line(P+[P[0]],ink(),px(2))
+            d.polygon(P,fill=ink(43))
+            d.line(P+[P[0]],ink(242),px(2),joint='curve')
         elif kind=='ring':
-            r=px((opts[0] if opts else 20)*(.72+.28*grow))
-            for j in range(10,0,-1):
-                q=r+px(j)
-                d.ellipse((x-q,y-q*.34,x+q,y+q*.34),outline=ink(100-9*j),width=px(1))
-            box=x-r,y-r*.33,x+r,y+r*.33
-            d.ellipse(box,ink(48),dark,px(4))
-            d.ellipse(box,outline=ink(),width=px(2.6))
-            ang=(t-a)*115
-            for off in (0,180):d.arc(box,ang+off,ang+off+53,ink(245,(255,255,255)),px(2))
+            rings.append((x/S,y/S,scale*(opts[0] if opts else 20),t-a,color,*opts[1:]))
         elif kind=='tag':
             font=ImageFont.truetype(c['font'],px(15))
             text=opts[0]
@@ -74,17 +61,24 @@ def draw(frame,t,c):
                 end=L*grow
                 dashed=kind in ('run','guide')
                 arrow=kind in ('run','pass')
-                stop=max(0,end-px(9)) if arrow else end
+                unit=min(1,c['width']/720)
+                stop=max(0,end-px(9*unit)) if arrow else end
                 step=px(19) if dashed else int(L)+1
                 for z in range(0,int(stop),step):
                     seg=[point(z),point(min(stop,z+px(11) if dashed else stop))]
-                    d.line(seg,dark,px(5))
-                    d.line(seg,ink(),px(3))
+                    d.line(seg,dark,px(5*unit))
+                    d.line(seg,ink(250,(255,255,250)) if kind=='link' else ink(),px(3*unit))
                 if arrow and end>px(12):
-                    d.polygon([point(end),point(end-px(15),px(7)),point(end-px(11)),point(end-px(15),-px(7))],ink(),dark,width=px(.7))
+                    d.polygon([point(end),point(end-px(15*unit),px(7*unit)),point(end-px(11*unit)),point(end-px(15*unit),-px(7*unit))],ink(),dark,width=px(.7))
         else:raise ValueError(kind)
     small=layer.resize(frame.size,Image.Resampling.LANCZOS)
     frame=Image.alpha_composite(frame.convert('RGBA'),small).convert('RGB')
+    if rings:
+        import numpy as np
+        from ground_ring import stamp
+        rgb=np.array(frame)
+        for item in rings:stamp(rgb,*item)
+        frame=Image.fromarray(rgb)
     for x,y,col,f in zoom:
         r=max(1,min(w//10,h//6))
         x=max(r,min(w-r,x)); y=max(r//2,min(h-r//2,y-r//4))
@@ -103,6 +97,8 @@ def main(src,plan,out):
         if not set(e[4])<=c['tracks'].keys():raise ValueError(e)
     info=json.loads(sp.check_output(['ffprobe','-v','error','-select_streams','v:0','-show_streams','-of','json',src]))['streams'][0]
     w,h,f=info['width'],info['height'],info['avg_frame_rate']
+    from timeline import validate
+    validate(c,float(info['duration']),w/h)
     num,den=map(int,f.split('/'))
     raw=['-f','rawvideo','-pix_fmt','rgb24']
     ff=['ffmpeg','-v','error']
