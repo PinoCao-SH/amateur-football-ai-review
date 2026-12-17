@@ -1,12 +1,15 @@
 ---
 name: amateur-football-ai-review
-description: 支持一键全场高光粗剪、个人精选和球衣同色持续跟踪。为业余足球比赛录像选片、制作高光与专项战术复盘，校对画线、中文解说、单场统计、热区图及双平台发布文案。支持全队打法、攻防双视角讲解、队色动态画线、热区五图与离线 HTML 合集。
+description: 支持个人跟拍、无球跑线、空档预判定格、一键全场高光粗剪、个人精选和球衣同色持续跟踪。为业余足球比赛录像选片、制作高光与专项战术复盘，校对画线、中文解说、单场统计、热区图及双平台发布文案。支持全队打法、攻防双视角讲解、队色动态画线、热区五图与离线 HTML 合集。
 metadata:
-  version: 4.2.0
+  version: 4.3.0
   architecture: Multi-Agent Sports CV + Broadcast Rendering Pipeline
   runtime: Python 3.11+ | FFmpeg | Playwright | YOLO11 + ByteTrack | Edge-TTS
 ---
 # AMATEUR-FOOTBALL-AI-REVIEW / 业余足球赛后 AI 复盘执行规范
+
+## 个人跟拍和战术暂停
+涉及无球跑位、接应、跟拍放大、空档预判或原声个人集锦时，先读 [战术导演](references/director.md)。在原片上校好脚点与球路，按需使用 scripts/director.py。遮挡时收圈，重新确认后再显示。
 
 ## 高光与个人集锦
 优先按 [全场粗剪、个人选片和脚圈标准](references/reels.md) 和 [六步制作验收](references/production.md) 执行。以下时长仅作参考。个人跟随层不随定格结束撤除。
